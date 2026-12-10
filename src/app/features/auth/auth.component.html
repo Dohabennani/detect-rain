@@ -1,0 +1,171 @@
+<main class="auth-page">
+  <section class="auth-story">
+    <app-logo />
+    <div class="auth-pitch">
+      <span class="eyebrow">VOTRE TERRASSE, EN TOUTE SÉRÉNITÉ</span>
+      <h1>Un œil sur le ciel.<br />Votre terrasse<br /><em>à l’abri.</em></h1>
+      <p>
+        Retrouvez l’état de votre toit et les événements de votre terrasse, où
+        que vous soyez.
+      </p>
+      <div class="story-illustration">
+        <svg viewBox="0 0 440 210" fill="none" aria-hidden="true">
+          <path
+            d="M55 95 210 34 385 83 230 145 55 95v100m175-50v62M385 83v112M90 108l155-63m-116 76 155-64m-114 77 155-66m-114 78 155-65"
+            stroke="currentColor"
+            stroke-width="3"
+          />
+          <path
+            d="M110 189h209M162 187v-32h100v32m-83-33v33m67-33v33"
+            stroke="#16bdc0"
+            stroke-width="3"
+          />
+        </svg>
+      </div>
+    </div>
+    <small>Projet universitaire · Arduino & IoT</small>
+  </section>
+  <section class="auth-main">
+    <div class="auth-box">
+      <div class="mobile-brand"><app-logo /></div>
+      <span class="eyebrow">TERRASSE CONNECTÉE</span>
+      <h2>
+        {{ register ? "Créez votre espace" : "Heureux de vous retrouver" }}
+      </h2>
+      <p class="muted">
+        {{
+          register
+            ? "Votre terrasse connectée commence ici."
+            : "Connectez-vous pour suivre votre terrasse."
+        }}
+      </p>
+      @if (!auth.firebase.ready) {
+        <div class="configuration" role="status">
+          <app-icon name="settings" />
+          <h3>Configuration Firebase requise</h3>
+          <p>
+            Copiez <code>.env.example</code> vers <code>.env</code>, renseignez
+            la configuration Web de votre projet Firebase puis relancez
+            <code>npm.cmd start</code>.
+          </p>
+          <p class="muted">
+            Champs manquants : {{ auth.firebase.missing.join(", ") }}
+          </p>
+          <p>Aucune donnée de démonstration n’est affichée.</p>
+        </div>
+      }
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (register) {
+          <label for="name">Votre nom</label
+          ><input
+            id="name"
+            formControlName="name"
+            autocomplete="name"
+            placeholder="Doha"
+            maxlength="80"
+          />
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="field-error"
+              >Un nom est nécessaire (80 caractères maximum).</small
+            >
+          }
+        }
+        <label for="email">Adresse e-mail</label
+        ><input
+          id="email"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          placeholder="vous@exemple.fr"
+        />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="field-error"
+            >Saisissez une adresse e-mail valide.</small
+          >
+        }
+        <label for="password">Mot de passe</label>
+        <div class="password-input">
+          <input
+            id="password"
+            [type]="show() ? 'text' : 'password'"
+            formControlName="password"
+            [autocomplete]="register ? 'new-password' : 'current-password'"
+            placeholder="Votre mot de passe"
+          /><button
+            type="button"
+            class="icon-button"
+            (click)="show.set(!show())"
+            [attr.aria-label]="
+              show() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+            "
+          >
+            <app-icon [name]="show() ? 'eyeoff' : 'eye'" [size]="20" />
+          </button>
+        </div>
+        @if (register) {
+          <small class="hint"
+            >10 caractères minimum, avec une majuscule, une minuscule et un
+            chiffre.</small
+          ><label for="confirm">Confirmer le mot de passe</label
+          ><input
+            id="confirm"
+            [type]="show() ? 'text' : 'password'"
+            formControlName="confirm"
+            autocomplete="new-password"
+            placeholder="Saisissez à nouveau votre mot de passe"
+          />
+        } @else {
+          <button
+            class="text-button forgot"
+            type="button"
+            (click)="reset()"
+            [disabled]="busy() || !auth.firebase.ready"
+          >
+            Mot de passe oublié ?
+          </button>
+        }
+        @if (error()) {
+          <p class="message error" role="alert">{{ error() }}</p>
+        }
+        @if (notice()) {
+          <p class="message success" role="status">{{ notice() }}</p>
+        }
+        <button
+          class="primary auth-submit"
+          [disabled]="busy() || !auth.firebase.ready"
+        >
+          @if (busy()) {
+            <app-icon name="loader" class="spin" [size]="18" />
+          }
+          {{
+            busy()
+              ? "Veuillez patienter…"
+              : register
+                ? "Créer mon compte"
+                : "Se connecter"
+          }}<app-icon name="arrow" [size]="18" />
+        </button>
+        @if (recovery()) {
+          <button
+            class="secondary full"
+            type="button"
+            (click)="retry()"
+            [disabled]="busy()"
+          >
+            Réessayer l’initialisation de ma terrasse
+          </button>
+        }
+      </form>
+      <p class="auth-switch">
+        {{ register ? "Déjà un compte ?" : "Pas encore de compte ?" }}
+        <a [routerLink]="register ? '/login' : '/register'">{{
+          register ? "Se connecter" : "Créer un compte"
+        }}</a>
+      </p>
+      <div class="auth-footnote">
+        <app-icon name="shield" [size]="16" />Votre espace personnel, vos
+        données.
+      </div>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,44 @@
+{
+  "name": "terrasse-connectee",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "config": "node scripts/generate-config.mjs",
+    "start": "npm run config && ng serve --host 127.0.0.1",
+    "build": "npm run config && ng build",
+    "build:dev": "npm run config && ng build --configuration development",
+    "test": "node scripts/test.mjs",
+    "pretest": "node scripts/generate-config.mjs",
+    "deploy": "npm run config && ng deploy",
+    "deploy:rules": "firebase deploy --only database --project detectrain-9b3c7"
+  },
+  "engines": {
+    "node": "^20.9.0"
+  },
+  "dependencies": {
+    "@angular/animations": "17.3.12",
+    "@angular/common": "17.3.12",
+    "@angular/compiler": "17.3.12",
+    "@angular/core": "17.3.12",
+    "@angular/forms": "17.3.12",
+    "@angular/platform-browser": "17.3.12",
+    "@angular/platform-browser-dynamic": "17.3.12",
+    "@angular/router": "17.3.12",
+    "firebase": "^10.14.1",
+    "lucide-angular": "^0.468.0",
+    "rxjs": "~7.8.1",
+    "tslib": "^2.6.2",
+    "zone.js": "~0.14.10"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "17.3.17",
+    "@angular/cli": "17.3.17",
+    "@angular/compiler-cli": "17.3.12",
+    "typescript": "~5.4.5",
+    "tsx": "^4.20.0",
+    "dotenv": "^16.4.7",
+    "@types/node": "^20.17.0",
+    "@angular/fire": "17.1.0",
+    "firebase-tools": "13.35.1"
+  }
+}

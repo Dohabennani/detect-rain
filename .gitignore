@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.angular/
+.env
+.env.*
+src/environments/firebase.generated.ts
+.firebase/
+*-debug.log
+.tools/
+artifacts/
+.npm-cache/

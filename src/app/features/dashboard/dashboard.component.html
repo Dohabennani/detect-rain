@@ -1,0 +1,251 @@
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">VUE D’ENSEMBLE</span>
+    <h1>Tableau de bord</h1>
+    <p>Votre terrasse, en un coup d’œil.</p>
+  </div>
+  <span class="live-pill" [class.disconnected]="!terrasse.connected()"
+    ><span class="dot"></span
+    >{{
+      terrasse.connected() ? "Firebase synchronisé" : "Firebase déconnecté"
+    }}</span
+  >
+</div>
+@if (terrasse.error()) {
+  <div class="message error" role="alert">{{ terrasse.error() }}</div>
+}
+@if (!terrasse.connected() && !terrasse.loading()) {
+  <div class="message warning" role="status">
+    La liaison Firebase est interrompue. Les données affichées peuvent être
+    anciennes ; elles seront synchronisées à la reconnexion.
+  </div>
+}
+@if (terrasse.loading()) {
+  <div class="loading-state" role="status">
+    <app-icon name="loader" class="spin" />Chargement de votre terrasse…
+  </div>
+} @else {
+  <div class="connection-alert" [class.online]="terrasse.status() === 'online'">
+    <app-icon
+      [name]="
+        terrasse.status() === 'online'
+          ? 'wifi'
+          : terrasse.status() === 'offline'
+            ? 'alert'
+            : 'help'
+      "
+      [size]="29"
+    />
+    <div>
+      <strong>{{ statusLabel }}</strong>
+      <p>
+        @if (lastSignal) {
+          Dernier signal le {{ lastSignal | date: "d MMM à HH:mm:ss" }}
+        } @else {
+          Aucun signal reçu. Les valeurs initiales ne sont pas des mesures
+          physiques.
+        }
+      </p>
+    </div>
+    <span class="badge" [class.green]="terrasse.status() === 'online'">{{
+      terrasse.status() === "online"
+        ? "Signal récent"
+        : "Surveillance en attente"
+    }}</span>
+  </div>
+  <div class="status-grid">
+    <section class="status-card rain-card">
+      <div class="status-top">
+        <span>CAPTEUR DE PLUIE</span
+        ><app-icon
+          [name]="
+            rainKnown && terrasse.data()?.capteurs?.pluieDetectee
+              ? 'rain'
+              : 'sun'
+          "
+          [size]="35"
+        />
+      </div>
+      <h2>
+        {{
+          !rainKnown
+            ? "En attente de signal"
+            : terrasse.data()?.capteurs?.pluieDetectee
+              ? "Pluie détectée"
+              : "Pas de pluie"
+        }}
+      </h2>
+      <p>
+        @if (rainKnown) {
+          Valeur brute :
+          <strong>{{ terrasse.data()?.capteurs?.pluieValeur ?? "—" }}</strong>
+        } @else {
+          Aucune mesure reçue
+        }
+      </p>
+      <span class="card-foot">{{
+        terrasse.status() === "online"
+          ? "État transmis par le système"
+          : "Dernières données · à confirmer"
+      }}</span>
+    </section>
+    <section class="status-card roof-card">
+      <div class="status-top">
+        <span>ÉTAT DU TOIT</span
+        ><app-icon
+          [name]="moving ? 'loader' : 'roof'"
+          [class.spin]="moving"
+          [size]="35"
+        />
+      </div>
+      <h2>{{ roofLabel(terrasse.data()?.toit?.etat) }}</h2>
+      <p>
+        {{
+          moving
+            ? "Mouvement signalé par le système"
+            : "Dernier état enregistré"
+        }}
+      </p>
+      <span class="card-foot">{{
+        lastSignal
+          ? "Automatisme géré par Arduino"
+          : "Valeur initiale · non confirmée par le matériel"
+      }}</span>
+    </section>
+    <section class="status-card signal-card">
+      <div class="status-top">
+        <span>CONNEXION ARDUINO</span
+        ><app-icon
+          [name]="terrasse.status() === 'online' ? 'wifi' : 'offline'"
+          [size]="35"
+        />
+      </div>
+      <h2>
+        {{
+          terrasse.status() === "online"
+            ? "En ligne"
+            : terrasse.status() === "offline"
+              ? "Hors ligne"
+              : "État inconnu"
+        }}
+      </h2>
+      <p>
+        {{
+          terrasse.status() === "online"
+            ? "Un signal récent a été reçu"
+            : "En attente d’un signal récent"
+        }}
+      </p>
+      <span class="card-foot">État calculé depuis le dernier signal</span>
+    </section>
+  </div>
+  <div class="dashboard-grid">
+    <section class="terrace-visual">
+      <div class="visual-caption">
+        <span class="eyebrow">TERRASSE CONNECTÉE</span>
+        <h2>La tranquillité,<br />par tous les temps.</h2>
+        <p>La pluie arrive, votre Arduino prend le relais.</p>
+      </div>
+      <svg class="pergola" viewBox="0 0 650 350" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="roof" x2="1" y2="1">
+            <stop stop-color="#4d7b85" />
+            <stop offset="1" stop-color="#16394b" />
+          </linearGradient>
+        </defs>
+        <ellipse
+          cx="335"
+          cy="312"
+          rx="258"
+          ry="30"
+          fill="#071f31"
+          opacity=".22"
+        />
+        <path
+          d="M95 140 306 52 562 127 349 222z"
+          fill="url(#roof)"
+          stroke="#a2cad0"
+          stroke-width="3"
+        />
+        <g stroke="#83a9b1" stroke-width="3">
+          <path
+            d="m126 150 213-88m-173 101 214-89m-170 101 213-89m-171 101 212-89m-171 100 213-88m-168 101 211-87"
+          />
+        </g>
+        <path
+          d="M95 140v157m254-75v109m213-204v170M95 151l254 82 213-94M349 222v12"
+          stroke="#cee1e1"
+          stroke-width="8"
+        />
+        <path
+          d="M210 268h210m-172 0-12 48m143-48 13 48"
+          stroke="#9dafaa"
+          stroke-width="6"
+        />
+        <path d="M242 253h136l41 15H210z" fill="#bcbaa4" />
+        <path d="M469 284v-53m-15 0h30l-5 53z" fill="#7a9e8e" />
+        <path
+          d="M468 239q-36-44-14-50 21 14 14 50m3-7q-6-56 17-56 15 32-17 56m1 5q36-46 41-23-8 24-41 23"
+          fill="#4e9a82"
+        />
+      </svg>
+      <div class="visual-note">
+        <app-icon name="shield" [size]="17" />Illustration du système · aucune
+        caméra connectée
+      </div>
+    </section>
+    <div class="dashboard-side">
+      <section class="panel last-known">
+        <div class="panel-heading">
+          <app-icon name="roof" [size]="20" />
+          <h2>Dernier état connu</h2>
+        </div>
+        <div class="known-state">
+          <app-icon name="roof" [size]="54" />
+          <div>
+            <strong>{{ roofLabel(terrasse.data()?.toit?.etat) }}</strong>
+            <p>
+              {{
+                lastSignal
+                  ? "Conservé même lorsque l’Arduino est hors ligne."
+                  : "État initial, non confirmé par un signal."
+              }}
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="panel recent">
+        <div class="panel-heading">
+          <app-icon name="activity" [size]="20" />
+          <h2>Activité récente</h2>
+          <a routerLink="/historique" aria-label="Voir tout l’historique"
+            ><app-icon name="chevron" [size]="19"
+          /></a>
+        </div>
+        @for (event of history.events().slice(0, 3); track event.id) {
+          <div class="activity-row">
+            <span class="event-icon"
+              ><app-icon [name]="eventIcon(event.type)" [size]="23"
+            /></span>
+            <div>
+              <strong>{{ event.message }}</strong
+              ><small>{{ event.timestamp | date: "d MMM · HH:mm:ss" }}</small>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty compact">
+            <app-icon name="history" />
+            <p>Aucune activité pour le moment.</p>
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+  @if (!terrasse.data()) {
+    <div class="message warning">
+      Votre terrasse n’est pas encore initialisée. Reconnectez-vous pour
+      réessayer sa création.
+    </div>
+  }
+  <app-simulation />
+}

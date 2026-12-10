@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "detectrain-9b3c7"
+  },
+  "targets": {
+    "detectrain-9b3c7": {
+      "hosting": {
+        "terrasse-connectee": [
+          "detectrain-9b3c7"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider !== 'anonymous'",
+        "terrasse": {
+          ".write": "auth != null && auth.token.device === true && auth.token.ownerUid === $uid",
+          "capteurs": {
+            "pluieValeur": { ".validate": "newData.isNumber()" },
+            "pluieDetectee": { ".validate": "newData.isBoolean()" }
+          },
+          "toit": {
+            "etat": {
+              ".validate": "newData.val() === 'ouvert' || newData.val() === 'ferme' || newData.val() === 'ouverture_en_cours' || newData.val() === 'fermeture_en_cours'"
+            }
+          },
+          "connexion": {
+            "dernierSignal": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 5000"
+            }
+          },
+          "historique": {
+            ".indexOn": ["timestamp"],
+            "$event": {
+              ".validate": "newData.hasChildren(['type','message','timestamp'])",
+              "timestamp": { ".validate": "newData.isNumber()" },
+              "message": { ".validate": "newData.isString()" },
+              "type": {
+                ".validate": "newData.val() === 'systeme' || newData.val() === 'pluie_detectee' || newData.val() === 'fin_pluie' || newData.val() === 'toit_ouvert' || newData.val() === 'toit_ferme' || newData.val() === 'ouverture_en_cours' || newData.val() === 'fermeture_en_cours'"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
